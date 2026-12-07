@@ -25,7 +25,7 @@ from fastapi.encoders import jsonable_encoder
 import ToposoidCommon as tc
 IN_MEMORY_DB_UTILS =  tc.InMemoryDbUtils()
 RSA_UTILS = tc.RsaUtils()
-
+ID_GENERATOR = tc.IdUtils()
 
 class TestWeaviateAPI(object):
 
@@ -198,7 +198,7 @@ class TestWeaviateAPI(object):
                             json={
                                  "featureVectorIdentifier":{
                                     "superiorId": "",
-                                    "featureId": "hoge",
+                                    "featureId": ID_GENERATOR.generateId(),
                                     "sentenceType": 1,
                                     "lang": "ja_JP",
                                     "superiorType": 0,
@@ -206,7 +206,7 @@ class TestWeaviateAPI(object):
                                     "caseGroupType": 0}, 
                                 "vector": cls.vector
                             })
-        assert response.status_code == 200
+        assert response.status_code == 422
         statusInfo = StatusInfo.parse_obj(response.json())
         assert statusInfo.status == "ERROR"
 
@@ -214,7 +214,7 @@ class TestWeaviateAPI(object):
                             headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                  "featureVectorIdentifier":{
-                                    "superiorId": "hoge",
+                                    "superiorId": ID_GENERATOR.generateId(),
                                     "featureId": "",
                                     "sentenceType": 1,
                                     "lang": "ja_JP",
@@ -223,7 +223,7 @@ class TestWeaviateAPI(object):
                                     "caseGroupType": 0}, 
                                 "vector": cls.vector
                             })
-        assert response.status_code == 200
+        assert response.status_code == 422
         statusInfo = StatusInfo.parse_obj(response.json())
         assert statusInfo.status == "ERROR"
 
@@ -231,16 +231,16 @@ class TestWeaviateAPI(object):
                             headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                  "featureVectorIdentifier":{
-                                    "superiorId": "hoge",
-                                    "featureId": "hoge",
-                                    "sentenceType": 3,
+                                    "superiorId": ID_GENERATOR.generateId(),
+                                    "featureId": ID_GENERATOR.generateId(),
+                                    "sentenceType": 7,
                                     "lang": "ja_JP",
                                     "superiorType": 0,
                                     "nonSentenceType": 0,
                                     "caseGroupType": 0}, 
                                 "vector": cls.vector
                             })
-        assert response.status_code == 200
+        assert response.status_code == 422
         statusInfo = StatusInfo.parse_obj(response.json())
         assert statusInfo.status == "ERROR"
 
@@ -248,8 +248,8 @@ class TestWeaviateAPI(object):
                             headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                  "featureVectorIdentifier":{
-                                    "superiorId": "hoge",
-                                    "featureId": "hoge",
+                                    "superiorId": ID_GENERATOR.generateId(),
+                                    "featureId": ID_GENERATOR.generateId(),
                                     "sentenceType": "",
                                     "lang": "ja_JP",
                                     "superiorType": 0,
@@ -257,7 +257,7 @@ class TestWeaviateAPI(object):
                                     "caseGroupType": 0}, 
                                 "vector": cls.vector
                             })
-        assert response.status_code == 200
+        assert response.status_code == 422
         statusInfo = StatusInfo.parse_obj(response.json())
         assert statusInfo.status == "ERROR"
 
@@ -265,16 +265,16 @@ class TestWeaviateAPI(object):
                             headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                  "featureVectorIdentifier":{
-                                    "superiorId": "hoge",
-                                    "featureId": "hoge",
-                                    "sentenceType": "",
+                                    "superiorId": ID_GENERATOR.generateId(),
+                                    "featureId": ID_GENERATOR.generateId(),
+                                    "sentenceType": 1,
                                     "lang": "",
                                     "superiorType": 0,
                                     "nonSentenceType": 0,
                                     "caseGroupType": 0}, 
                                 "vector": cls.vector
                             })
-        assert response.status_code == 200
+        assert response.status_code == 422
         statusInfo = StatusInfo.parse_obj(response.json())
         assert statusInfo.status == "ERROR"
 
@@ -282,16 +282,16 @@ class TestWeaviateAPI(object):
                             headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                  "featureVectorIdentifier":{
-                                    "superiorId": "hoge",
-                                    "featureId": "hoge",
-                                    "sentenceType": "",
+                                    "superiorId": ID_GENERATOR.generateId(),
+                                    "featureId": ID_GENERATOR.generateId(),
+                                    "sentenceType": 1,
                                     "lang": "fr_FR",
                                     "superiorType": 0,
                                     "nonSentenceType": 0,
                                     "caseGroupType": 0}, 
                                 "vector": cls.vector
                             })
-        assert response.status_code == 200
+        assert response.status_code == 422
         statusInfo = StatusInfo.parse_obj(response.json())
         assert statusInfo.status == "ERROR"
 

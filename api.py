@@ -23,7 +23,8 @@ from starlette.middleware.cors import CORSMiddleware
 #import yaml
 import traceback
 from WeaviateAccessor import WeaviateAccessor
-from middleware import ErrorHandlingMiddleware
+#from middleware import ErrorHandlingMiddleware
+from ToposoidCommon.ErrorHandlingMiddleware import ErrorHandlingMiddleware
 #from typing import Optional
 #from utils import formatMessageForLogger
 
