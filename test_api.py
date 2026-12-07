@@ -16,17 +16,26 @@
 
 from fastapi.testclient import TestClient
 from api import app
-from ToposoidCommon.model import StatusInfo, FeatureVectorSearchResult, TransversalState
+from ToposoidCommon.model import KeyValueStoreInfo, StatusInfo, FeatureVectorSearchResult, TransversalState
 import numpy as np
 from time import sleep
 import pytest
 import uuid
 from fastapi.encoders import jsonable_encoder
+import ToposoidCommon as tc
+IN_MEMORY_DB_UTILS =  tc.InMemoryDbUtils()
+RSA_UTILS = tc.RsaUtils()
+
 
 class TestWeaviateAPI(object):
 
     client = TestClient(app)
-    transversalState = str(jsonable_encoder(TransversalState(userId="test-user", username="guest", roleId=0, csrfToken = "")))
+
+    apiToken = "hauApeYNdWgUg4Td0mT38d/TKx1hWX2QdbRc2kXPRi7iYIW9X+SmhnmivFuiPsLNOzaeIDPCpopZaMQE8JCkAA=="
+    transversalStateOnInitialState = TransversalState(userId="ossuser", username="guest", roleId=0, csrfToken = RSA_UTILS.encrypt("ossuser"+apiToken))
+    transversalState = TransversalState(userId="ossuser", username="guest", roleId=0, csrfToken = apiToken)
+    transversalStateStr = str(jsonable_encoder(transversalState))
+
     vector = list(np.random.rand(768))
     ids = {
         "test-ss1": "47ad6ccb-316f-4d68-a2f0-eb6f2a70a710", 
@@ -43,14 +52,15 @@ class TestWeaviateAPI(object):
 
     @classmethod
     def setup_class(cls):    
+        IN_MEMORY_DB_UTILS.getData(KeyValueStoreInfo(identifier=cls.transversalState.userId, key="TOPOSOID_API_TOKEN", value=""), cls.transversalStateOnInitialState)
 
         response = cls.client.post("/createSchema",
-                                   headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState})
+                                   headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr})
         #print(StatusInfo.parse_obj(response.json()))
         
         
         response = cls.client.post("/insert",
-                        headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                        headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                         json={
                                 "featureVectorIdentifier":{
                                     "superiorId": cls.ids["test-ss1"],
@@ -79,7 +89,7 @@ class TestWeaviateAPI(object):
         changeVector4[len(changeVector4):len(changeVector4)] = change3
 
         response = cls.client.post("/insert",
-                        headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                        headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                         json={
                                  "featureVectorIdentifier":{
                                     "superiorId": cls.ids["test-ms1"],
@@ -94,7 +104,7 @@ class TestWeaviateAPI(object):
                         )    
         assert response.status_code == 200
         response = cls.client.post("/insert",
-                        headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                        headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                         json={
                                  "featureVectorIdentifier":{
                                     "superiorId": cls.ids["test-ms2"],
@@ -109,7 +119,7 @@ class TestWeaviateAPI(object):
                         )    
         assert response.status_code == 200
         response = cls.client.post("/insert",
-                        headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                        headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                         json={
                                  "featureVectorIdentifier":{
                                     "superiorId": cls.ids["test-ms3"],
@@ -124,7 +134,7 @@ class TestWeaviateAPI(object):
                         )    
         assert response.status_code == 200
         response = cls.client.post("/insert",
-                        headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                        headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                         json={
                                  "featureVectorIdentifier":{
                                     "superiorId": cls.ids["test-ms4"],
@@ -139,7 +149,7 @@ class TestWeaviateAPI(object):
                         )    
         assert response.status_code == 200
         response = cls.client.post("/insert",
-                        headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                        headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                         json={
                                  "featureVectorIdentifier":{
                                     "superiorId": cls.ids["test-ms5"],
@@ -154,10 +164,14 @@ class TestWeaviateAPI(object):
                         )                        
         assert response.status_code == 200
             
+    @classmethod
+    def teardown_class(cls):    
+        IN_MEMORY_DB_UTILS.removeData(KeyValueStoreInfo(identifier=cls.transversalState.userId, key="TOPOSOID_API_TOKEN", value=""), cls.transversalState)
+
 
     def test_InsertEmptyVector(cls):    
         response = cls.client.post("/insert",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                  "featureVectorIdentifier":{
                                     "superiorId": cls.ids["test-empty"],
@@ -180,7 +194,7 @@ class TestWeaviateAPI(object):
     def test_InsertEmptyId(cls):    
         
         response = cls.client.post("/insert",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                  "featureVectorIdentifier":{
                                     "superiorId": "",
@@ -197,7 +211,7 @@ class TestWeaviateAPI(object):
         assert statusInfo.status == "ERROR"
 
         response = cls.client.post("/insert",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                  "featureVectorIdentifier":{
                                     "superiorId": "hoge",
@@ -214,7 +228,7 @@ class TestWeaviateAPI(object):
         assert statusInfo.status == "ERROR"
 
         response = cls.client.post("/insert",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                  "featureVectorIdentifier":{
                                     "superiorId": "hoge",
@@ -231,7 +245,7 @@ class TestWeaviateAPI(object):
         assert statusInfo.status == "ERROR"
 
         response = cls.client.post("/insert",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                  "featureVectorIdentifier":{
                                     "superiorId": "hoge",
@@ -248,7 +262,7 @@ class TestWeaviateAPI(object):
         assert statusInfo.status == "ERROR"
 
         response = cls.client.post("/insert",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                  "featureVectorIdentifier":{
                                     "superiorId": "hoge",
@@ -265,7 +279,7 @@ class TestWeaviateAPI(object):
         assert statusInfo.status == "ERROR"
 
         response = cls.client.post("/insert",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                  "featureVectorIdentifier":{
                                     "superiorId": "hoge",
@@ -286,7 +300,7 @@ class TestWeaviateAPI(object):
     def test_InsertAndDelete(cls):  
         
         response = cls.client.post("/insert",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                  "featureVectorIdentifier":{
                                     "superiorId": cls.ids["test1"],
@@ -304,7 +318,7 @@ class TestWeaviateAPI(object):
         assert "" in statusInfo.message
         
         response = cls.client.post("/delete",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                     "superiorId": cls.ids["test1"],
                                     "featureId": cls.ids["test1"],
@@ -321,7 +335,7 @@ class TestWeaviateAPI(object):
         assert "" in statusInfo.message
 
         response = cls.client.post("/searchById",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                     "superiorId": cls.ids["test1"],
                                     "featureId": cls.ids["test1"],
@@ -343,7 +357,7 @@ class TestWeaviateAPI(object):
     def test_SingleSearch(cls):     
 
         response = cls.client.post("/search",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={"vector": cls.vector, "num":10})    
         assert response.status_code == 200
         searchResult = FeatureVectorSearchResult.parse_obj(response.json())
@@ -354,7 +368,7 @@ class TestWeaviateAPI(object):
     def test_SingleEasySearch(cls):     
 
         response = cls.client.post("/easySearch",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={"vector": cls.vector, "num":10, "similarityThreshold":0.5})    
         assert response.status_code == 200
         searchResult = FeatureVectorSearchResult.parse_obj(response.json())
@@ -366,7 +380,7 @@ class TestWeaviateAPI(object):
     def test_SingleSearchNoResponse(cls):     
 
         response = cls.client.post("/search",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={"vector": list(np.random.rand(768)), "num":1})    
         assert response.status_code == 200
         searchResult = FeatureVectorSearchResult.parse_obj(response.json())
@@ -383,7 +397,7 @@ class TestWeaviateAPI(object):
         changeVector3[len(changeVector3):len(changeVector3)] = change3
 
         response = cls.client.post("/multiSearch",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={"vectors": [{"vector":changeVector1}, {"vector":changeVector3}], "num":10})    
         assert response.status_code == 200
         searchResult = FeatureVectorSearchResult.parse_obj(response.json())
@@ -396,7 +410,7 @@ class TestWeaviateAPI(object):
     def test_SearchById(cls):     
 
         response = cls.client.post("/searchById",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                     "superiorId": cls.ids["test-ss1"],
                                     "featureId": cls.ids["test-ss1"],
@@ -418,7 +432,7 @@ class TestWeaviateAPI(object):
             featureId = str(uuid.uuid1())
             featureIds.append(featureId)
             response = cls.client.post("/insert",
-                        headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                        headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                         json={
                                 "featureVectorIdentifier":{
                                     "superiorId": cls.ids["test-search-by-superiorid"],
@@ -435,7 +449,7 @@ class TestWeaviateAPI(object):
         sleep(5)
 
         response = cls.client.post("/searchBySuperiorId",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                 "superiorId": cls.ids["test-search-by-superiorid"],
                                 "featureId": "-",
@@ -461,7 +475,7 @@ class TestWeaviateAPI(object):
             id = str(uuid.uuid1())
             testIds.append(id)
             response = cls.client.post("/insert",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                  "featureVectorIdentifier":{
                                     "superiorId": id,
@@ -477,7 +491,7 @@ class TestWeaviateAPI(object):
         sleep(5)
         for id in testIds:
             response = cls.client.post("/searchById",
-                                headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                                headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                                 json={
                                     "superiorId": id,
                                     "featureId": id,
@@ -496,7 +510,7 @@ class TestWeaviateAPI(object):
 
         for id in testIds:
             response = cls.client.post("/delete",
-                                headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                                headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                                 json={
                                     "superiorId": id,
                                     "featureId": id,
@@ -514,7 +528,7 @@ class TestWeaviateAPI(object):
         sleep(5)
         for id in testIds:
             response = cls.client.post("/searchById",
-                                headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                                headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                                 json={
                                     "superiorId": id,
                                     "featureId": id,
@@ -537,7 +551,7 @@ class TestWeaviateAPI(object):
             featureId = str(uuid.uuid1())
             featureIds.append(featureId)
             response = cls.client.post("/insert",
-                        headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                        headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                         json={
                                 "featureVectorIdentifier":{
                                     "superiorId": cls.ids["test-bulk-delete"],
@@ -554,7 +568,7 @@ class TestWeaviateAPI(object):
         sleep(5)
 
         response = cls.client.post("/deleteBySuperiorId",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                 "superiorId": cls.ids["test-bulk-delete"],
                                 "featureId": "-",
@@ -570,7 +584,7 @@ class TestWeaviateAPI(object):
         assert "" in statusInfo.message
 
         response = cls.client.post("/searchBySuperiorId",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                 "superiorId": cls.ids["test-bulk-delete"],
                                 "featureId": "-",
@@ -587,7 +601,7 @@ class TestWeaviateAPI(object):
 
 
         response = cls.client.post("/searchById",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": cls.transversalStateStr},
                             json={
                                 "superiorId": cls.ids["test-ss1"],
                                 "featureId": cls.ids["test-ss1"],
