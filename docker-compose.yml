@@ -13,6 +13,10 @@ services:
       - 9011:9011
     depends_on:
       - weaviate
+      - data-accessor-redis-web
+    volumes:
+      - keyshare:/tmp/share      
+
   weaviate:
     command:
     - --host
@@ -36,3 +40,25 @@ services:
       ENABLE_MODULES: 'text2vec-cohere,text2vec-huggingface,text2vec-palm,text2vec-openai,generative-openai,generative-cohere,generative-palm,ref2vec-centroid,reranker-cohere,qna-openai'
       CLUSTER_HOSTNAME: 'node1'
 
+  redis:
+    #restart: always
+    image: redis:7.2
+    ports:
+      - "6379:6379"
+
+  data-accessor-redis-web:
+    image: toposoid/data-accessor-redis-web:0.7-SNAPSHOT
+    environment:
+      - PRIVATE_IP_ADDRESS=data-accessor-redis-web
+      - TOPOSOID_IN_MEMORY_DB_HOST=redis
+      - TOPOSOID_IN_MEMORY_DB_PORT=6379
+      - PLAY_HTTP_PORT=9015
+    ports:
+      - "9015:9015"
+    depends_on:
+      - redis
+    volumes:
+      - keyshare:/tmp/share      
+
+volumes:
+  keyshare:
