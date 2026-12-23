@@ -1,5 +1,4 @@
 # data-accessor-weaviate-web
-Under Construction
 This is a WEB API that works as a microservice within the Toposoid project.
 Toposoid is a knowledge base construction platform.(see [Toposoid Root Project](https://github.com/toposoid/toposoid.git))
 This microservice is a CUID wrapper for Weaviate (https://github.com/weaviate/weaviate).
