@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - feature
+    paths-ignore:
+      - 'README.md'      
   workflow_dispatch:
 env:
   PJ_ACTOR: toposoid

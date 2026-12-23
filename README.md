@@ -7,15 +7,15 @@ This microservice is a CUID wrapper for Weaviate (https://github.com/weaviate/we
 [![Test And Build](https://github.com/toposoid/data-accessor-weaviate-web/actions/workflows/action.yml/badge.svg)](https://github.com/toposoid/data-accessor-weaviate-web/actions/workflows/action.yml)
 
 ## Requirements
-* Docker version 20.10.x, or later
-* docker-compose version 1.22.x
+* Docker version 29.4.x, or later
+* docker-compose version 5.1.x
 * The following microservices must be running
-> semitechnologies/weaviate:1.21.2
+> cr.weaviate.io/semitechnologies/weaviate:1.26.3
 
 
 ## Setup
 ```bssh
-docker-compose up -d
+docker compose up -d
 ```
 
 ## Usage
