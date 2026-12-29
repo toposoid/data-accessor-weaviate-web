@@ -14,9 +14,15 @@ env:
 jobs:
   unit-test_data-accessor-weaviate-web-arm64:
     uses: ./.github/workflows/action-amd64.yml
+    with:
+      PJ_BRANCH: feature
+      PJ_VERSION: 0.7-SNAPSHOT
     secrets: inherit  
   unit-test_data-accessor-weaviate-web-amd64:
     uses: ./.github/workflows/action-arm64.yml
+    with:
+      PJ_BRANCH: feature
+      PJ_VERSION: 0.7-SNAPSHOT
     secrets: inherit  
   merge-and-push-base-manifest: 
     runs-on: ubuntu-24.04
