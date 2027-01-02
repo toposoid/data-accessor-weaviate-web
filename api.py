@@ -1,15 +1,15 @@
 '''
   Copyright (C) 2025  Linked Ideal LLC.[https://linked-ideal.com/]
- 
+
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU Affero General Public License as
   published by the Free Software Foundation, version 3.
- 
+
   This program is distributed in the hope that it will be useful,
   but WITHOUT ANY WARRANTY; without even the implied warranty of
   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
   GNU Affero General Public License for more details.
- 
+
   You should have received a copy of the GNU Affero General Public License
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 '''
@@ -38,7 +38,7 @@ LOG = tc.LogUtils(__name__)
 
 app = FastAPI(
     title="data-accessor-weaviate-web",
-    version="0.7-SNAPSHOT"
+    version="0.7"
 )
 app.add_middleware(ErrorHandlingMiddleware)
 weaviateAccessor = WeaviateAccessor()
@@ -57,7 +57,7 @@ app.add_middleware(
           summary='create a createSchema')
 def createSchema(X_TOPOSOID_TRANSVERSAL_STATE: Optional[str] = Header(None, convert_underscores=False)):
     transversalState = TransversalState.parse_raw(X_TOPOSOID_TRANSVERSAL_STATE.replace("'", "\""))
-    try:            
+    try:
         weaviateAccessor.createSchema()
         response = JSONResponse(content=jsonable_encoder(StatusInfo(status="OK", message="")))
         LOG.info("Creating Schema completed.", transversalState)
@@ -71,10 +71,10 @@ def createSchema(X_TOPOSOID_TRANSVERSAL_STATE: Optional[str] = Header(None, conv
             summary='Registration of feature vectors')
 def insert(featureVectorForUpdate:FeatureVectorForUpdate, X_TOPOSOID_TRANSVERSAL_STATE: Optional[str] = Header(None, convert_underscores=False)):
     transversalState = TransversalState.parse_raw(X_TOPOSOID_TRANSVERSAL_STATE.replace("'", "\""))
-    try:           
-        weaviateAccessor.insert(featureVectorForUpdate)   
-        response = JSONResponse(content=jsonable_encoder(StatusInfo(status="OK", message=""))) 
-        LOG.info("Registration of feature vectors completed.", transversalState)   
+    try:
+        weaviateAccessor.insert(featureVectorForUpdate)
+        response = JSONResponse(content=jsonable_encoder(StatusInfo(status="OK", message="")))
+        LOG.info("Registration of feature vectors completed.", transversalState)
         return response
     except Exception as e:
         LOG.error(traceback.format_exc(), transversalState)
@@ -84,10 +84,10 @@ def insert(featureVectorForUpdate:FeatureVectorForUpdate, X_TOPOSOID_TRANSVERSAL
             summary='Registering and updating feature vectors')
 def insert(featureVectorForUpdate:FeatureVectorForUpdate, X_TOPOSOID_TRANSVERSAL_STATE: Optional[str] = Header(None, convert_underscores=False)):
     transversalState = TransversalState.parse_raw(X_TOPOSOID_TRANSVERSAL_STATE.replace("'", "\""))
-    try:                
+    try:
         weaviateAccessor.upsert(featureVectorForUpdate.id,featureVectorForUpdate.vector)
         response = JSONResponse(content=jsonable_encoder(StatusInfo(status="OK", message="")))
-        LOG.info(f"Registration of feature vectors completed.", transversalState)   
+        LOG.info(f"Registration of feature vectors completed.", transversalState)
         return response
     except Exception as e:
         LOG.error(traceback.format_exc(), transversalState)
@@ -97,12 +97,12 @@ def insert(featureVectorForUpdate:FeatureVectorForUpdate, X_TOPOSOID_TRANSVERSAL
             summary='Find Single Feature Vector')
 def search(singleFeatureVectorForSearch:SingleFeatureVectorForSearch, X_TOPOSOID_TRANSVERSAL_STATE: Optional[str] = Header(None, convert_underscores=False)):
     transversalState = TransversalState.parse_raw(X_TOPOSOID_TRANSVERSAL_STATE.replace("'", "\""))
-    try:        
+    try:
         ids, similarities = weaviateAccessor.search(singleFeatureVectorForSearch.vector, singleFeatureVectorForSearch.num)
-        response = JSONResponse(content=jsonable_encoder(FeatureVectorSearchResult(ids = ids, similarities = similarities, statusInfo=StatusInfo(status="OK", message=""))))        
+        response = JSONResponse(content=jsonable_encoder(FeatureVectorSearchResult(ids = ids, similarities = similarities, statusInfo=StatusInfo(status="OK", message=""))))
         featureIds = list(map(lambda x: x.featureId, ids))
         LOG.info("id:" + str(featureIds) + " similarity:" + str(similarities), transversalState)
-        LOG.info("Searching Feature Vector completed.", transversalState)   
+        LOG.info("Searching Feature Vector completed.", transversalState)
         return response
     except Exception as e:
         #Exception occurs when there is no search result for some reason
@@ -113,12 +113,12 @@ def search(singleFeatureVectorForSearch:SingleFeatureVectorForSearch, X_TOPOSOID
             summary='Find Single Feature Vector')
 def search(singleFeatureVectorForEasySearch:SingleFeatureVectorForEasySearch, X_TOPOSOID_TRANSVERSAL_STATE: Optional[str] = Header(None, convert_underscores=False)):
     transversalState = TransversalState.parse_raw(X_TOPOSOID_TRANSVERSAL_STATE.replace("'", "\""))
-    try:        
+    try:
         ids, similarities = weaviateAccessor.easySearch(singleFeatureVectorForEasySearch.vector, singleFeatureVectorForEasySearch.num, singleFeatureVectorForEasySearch.similarityThreshold)
-        response = JSONResponse(content=jsonable_encoder(FeatureVectorSearchResult(ids = ids, similarities = similarities, statusInfo=StatusInfo(status="OK", message=""))))        
+        response = JSONResponse(content=jsonable_encoder(FeatureVectorSearchResult(ids = ids, similarities = similarities, statusInfo=StatusInfo(status="OK", message=""))))
         featureIds = list(filter(lambda x: x.featureId, ids))
         LOG.info("id:" + str(featureIds) + " similarity:" + str(similarities), transversalState)
-        LOG.info("Searching Feature Vector completed.", transversalState)   
+        LOG.info("Searching Feature Vector completed.", transversalState)
         return response
     except Exception as e:
         #Exception occurs when there is no search result for some reason
@@ -131,7 +131,7 @@ def search(singleFeatureVectorForEasySearch:SingleFeatureVectorForEasySearch, X_
 def multiSearch(multiFeatureVectorForSearch:MultiFeatureVectorForSearch):
     try:
         ids, similarities  = weaviateAccessor.multiSearch(multiFeatureVectorForSearch.vectors, multiFeatureVectorForSearch.num)
-        return JSONResponse(content=jsonable_encoder(FeatureVectorSearchResult(ids = ids, similarities = similarities, statusInfo=StatusInfo(status="OK", message=""))))        
+        return JSONResponse(content=jsonable_encoder(FeatureVectorSearchResult(ids = ids, similarities = similarities, statusInfo=StatusInfo(status="OK", message=""))))
     except Exception as e:
         #Exception occurs when there is no search result for some reason
         LOG.error(traceback.format_exc())
@@ -142,10 +142,10 @@ def multiSearch(multiFeatureVectorForSearch:MultiFeatureVectorForSearch):
             summary='Delete a Feature Vector')
 def delete(featureVectorIdentifier: FeatureVectorIdentifier, X_TOPOSOID_TRANSVERSAL_STATE: Optional[str] = Header(None, convert_underscores=False)):
     transversalState = TransversalState.parse_raw(X_TOPOSOID_TRANSVERSAL_STATE.replace("'", "\""))
-    try:        
+    try:
         weaviateAccessor.delete(featureVectorIdentifier, transversalState)
         response = JSONResponse(content=jsonable_encoder(StatusInfo(status="OK", message="")))
-        LOG.info("Removing Feature Vector completed.", transversalState)   
+        LOG.info("Removing Feature Vector completed.", transversalState)
         return response
     except Exception as e:
         LOG.error(traceback.format_exc(), transversalState)
@@ -155,10 +155,10 @@ def delete(featureVectorIdentifier: FeatureVectorIdentifier, X_TOPOSOID_TRANSVER
             summary='Find a Feature Vector by Id')
 def searchById(featureVectorIdentifier: FeatureVectorIdentifier, X_TOPOSOID_TRANSVERSAL_STATE: Optional[str] = Header(None, convert_underscores=False)):
     transversalState = TransversalState.parse_raw(X_TOPOSOID_TRANSVERSAL_STATE.replace("'", "\""))
-    try:        
+    try:
         ids, similarities = weaviateAccessor.searchById(featureVectorIdentifier)
         response = JSONResponse(content=jsonable_encoder(FeatureVectorSearchResult(ids = ids, similarities = similarities, statusInfo=StatusInfo(status="OK", message=""))))
-        LOG.info("Searching By Id completed.", transversalState)   
+        LOG.info("Searching By Id completed.", transversalState)
         return response
     except Exception as e:
         LOG.error(traceback.format_exc(), transversalState)
@@ -169,10 +169,10 @@ def searchById(featureVectorIdentifier: FeatureVectorIdentifier, X_TOPOSOID_TRAN
             summary='Delete a Feature Vector')
 def deleteBySuperiorId(featureVectorIdentifier: FeatureVectorIdentifier, X_TOPOSOID_TRANSVERSAL_STATE: Optional[str] = Header(None, convert_underscores=False)):
     transversalState = TransversalState.parse_raw(X_TOPOSOID_TRANSVERSAL_STATE.replace("'", "\""))
-    try:        
+    try:
         weaviateAccessor.deleteBySuperiorId(featureVectorIdentifier, transversalState)
         response = JSONResponse(content=jsonable_encoder(StatusInfo(status="OK", message="")))
-        LOG.info("Removing Feature Vector completed.", transversalState)   
+        LOG.info("Removing Feature Vector completed.", transversalState)
         return response
     except Exception as e:
         LOG.error(traceback.format_exc(), transversalState)
@@ -182,10 +182,10 @@ def deleteBySuperiorId(featureVectorIdentifier: FeatureVectorIdentifier, X_TOPOS
             summary='Find a Feature Vector by Id')
 def searchByBySuperiorId(featureVectorIdentifier: FeatureVectorIdentifier, X_TOPOSOID_TRANSVERSAL_STATE: Optional[str] = Header(None, convert_underscores=False)):
     transversalState = TransversalState.parse_raw(X_TOPOSOID_TRANSVERSAL_STATE.replace("'", "\""))
-    try:        
+    try:
         ids, similarities = weaviateAccessor.searchBySuperiorId(featureVectorIdentifier)
         response = JSONResponse(content=jsonable_encoder(FeatureVectorSearchResult(ids = ids, similarities = similarities, statusInfo=StatusInfo(status="OK", message=""))))
-        LOG.info("Searching By Id completed.", transversalState)   
+        LOG.info("Searching By Id completed.", transversalState)
         return response
     except Exception as e:
         LOG.error(traceback.format_exc(), transversalState)
