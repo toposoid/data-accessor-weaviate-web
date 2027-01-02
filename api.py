@@ -38,7 +38,7 @@ LOG = tc.LogUtils(__name__)
 
 app = FastAPI(
     title="data-accessor-weaviate-web",
-    version="0.7-SNAPSHOT"
+    version="0.7"
 )
 app.add_middleware(ErrorHandlingMiddleware)
 weaviateAccessor = WeaviateAccessor()
