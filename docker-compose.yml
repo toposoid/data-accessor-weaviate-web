@@ -1,13 +1,13 @@
 version: '3.4'
 services:
   data-accessor-weaviate-web:
-    image: toposoid/data-accessor-weaviate-web:0.7-SNAPSHOT
+    image: toposoid/data-accessor-weaviate-web:0.7
     environment:
       - TOPOSOID_WEAVIATE_HOST=weaviate
       - TOPOSOID_WEAVIATE_PORT=8080
       - TOPOSOID_WEAVIATE_SIMILARITY_THRESHOLD=0.9
       - TOPOSOID_DATA_ACCESSOR_PORT=9011
-      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
+      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web
       - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015
     ports:
       - 9011:9011
@@ -15,7 +15,7 @@ services:
       - weaviate
       - data-accessor-redis-web
     volumes:
-      - keyshare:/tmp/share      
+      - keyshare:/tmp/share
 
   weaviate:
     command:
@@ -47,7 +47,7 @@ services:
       - "6379:6379"
 
   data-accessor-redis-web:
-    image: toposoid/data-accessor-redis-web:0.7-SNAPSHOT
+    image: toposoid/data-accessor-redis-web:0.7
     environment:
       - PRIVATE_IP_ADDRESS=data-accessor-redis-web
       - TOPOSOID_IN_MEMORY_DB_HOST=redis
@@ -58,7 +58,7 @@ services:
     depends_on:
       - redis
     volumes:
-      - keyshare:/tmp/share      
+      - keyshare:/tmp/share
 
 volumes:
   keyshare:
